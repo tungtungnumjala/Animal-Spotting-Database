@@ -7,6 +7,7 @@ import animalRoutes from './routes/animalRoutes.js';
 import spotRoutes from './routes/spotRoutes.js'
 import authRoutes from './routes/authRoutes.js';
 import collectionRoutes from "./routes/collectionRoutes.js";
+import { requestContextMiddleware } from './requestContext.js';
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -18,6 +19,7 @@ if (!sessionSecret) {
     throw new Error('SESSION_SECRET is required');
 }
 
+// อนุญาติให้ port 2 port คุยกันได้ 3000(fn), 5000(bn)
 app.use(
     cors({
         origin: 'http://localhost:3000',
@@ -25,6 +27,7 @@ app.use(
     }),
 );
 
+app.use(requestContextMiddleware);
 app.use(express.json());
 
 app.use(
@@ -53,6 +56,7 @@ app.get('/', (req, res) => {
 
 const startServer = async () => {
     try {
+        // เชื่อมไปยังฐานข้อมูลจริงๆ
         await prisma.$connect()
         console.log('Succesfully connected to server');
 

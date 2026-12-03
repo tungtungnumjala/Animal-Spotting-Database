@@ -9,7 +9,7 @@ import {
   MAX_SPOT_PHOTOS_COUNT,
 } from "../services/r2ServiceSpots.js";
 
-// Helper สำหรับ Throw error ที่มี HTTP status ภายใน Prisma interactive transaction
+// เอาไว้ใช้ทำงานร่วมกับ transaction เมื่อเวลาเราต้องการโยน error ใน transaction ให้มัน rollback เราต้องใช้ httpError เพราะใน throw error ธรรมดามันเก็บ status number ไม่ได้
 class HttpError extends Error {
   status: number;
   constructor(status: number, message: string) {
@@ -561,6 +561,7 @@ export const updateSpot = async (
           (id) => !newAnimalIds.includes(id),
         );
         const addedAnimalIds = newAnimalIds.filter(
+          // ถ้าอันเก่าไม่มีอันใหม่
           (id) => !oldAnimalIds.includes(id),
         );
 
